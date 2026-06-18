@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZOOMAK - Premium Procurement Engine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0f172a;
+            --primary-light: #1e293b;
+            --accent: #0d9488;
+            --accent-hover: #0f766e;
+            --background: #f1f5f9;
+            --surface: #ffffff;
+            --text: #334155;
+            --text-dark: #0f172a;
+            --text-muted: #94a3b8;
+            --border: #e2e8f0;
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 2px 8px -1px rgba(15, 23, 42, 0.03);
+            --shadow-lg: 0 20px 40px -5px rgba(15, 23, 42, 0.1);
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--background); color: var(--text); line-height: 1.6; padding: 2.5rem 1.5rem; -webkit-font-smoothing: antialiased; }
+        .container { max-width: 1280px; margin: 0 auto; position: relative; }
+
+        /* Premium Header */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, #1e293b 100%); color: white; padding: 2.5rem; border-radius: var(--radius-lg);
+            margin-bottom: 2rem; box-shadow: var(--shadow-md); display: flex; justify-content: space-between;
+            align-items: center; flex-wrap: wrap; gap: 1.5rem; position: relative; overflow: hidden;
+        }
+        header::before { content: ''; position: absolute; top: -50%; right: -20%; width: 500px; height: 500px; background: radial-gradient(circle, rgba(13,148,136,0.15) 0%, transparent 70%); pointer-events: none; }
+        .header-title h1 { font-size: 2rem; font-weight: 700; letter-spacing: -0.03em; color: white; }
+        .header-title p { color: #94a3b8; font-size: 0.95rem; margin-top: 0.4rem; font-weight: 400; }
+        
+        .date-picker { display: flex; align-items: center; gap: 0.75rem; background: rgba(255, 255, 255, 0.06); padding: 0.75rem 1.25rem; border-radius: var(--radius-md); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(4px); }
+        .date-picker label { font-size: 0.8rem; color: #94a3b8; letter-spacing: 0.05em; font-weight: 700; }
+        .date-picker input { background: transparent; border: none; color: white; font-family: inherit; font-size: 0.95rem; font-weight: 600; outline: none; color-scheme: dark; }
+
+        /* Master View Management Controls */
+        .view-navigation-bar { display: flex; gap: 0.5rem; margin-bottom: 2rem; background: #e2e8f0; padding: 0.4rem; border-radius: var(--radius-md); width: max-content; }
+        .view-tab-btn { background: transparent; border: none; padding: 0.6rem 1.5rem; border-radius: var(--radius-sm); font-size: 0.9rem; font-weight: 600; color: var(--text); cursor: pointer; transition: var(--transition); display: flex; align-items: center; gap: 0.5rem; }
+        .view-tab-btn.active { background: var(--surface); color: var(--text-dark); box-shadow: var(--shadow-sm); }
+
+        .app-view-panel { display: none; }
+        .app-view-panel.active { display: block; animation: fadeIn 0.3s ease; }
+
+        /* Multi-Page Utility Tool Sheets */
+        .pro-management-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        .pro-card { background: var(--surface); border: 1px solid var(--border); padding: 2rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); display: flex; flex-direction: column; justify-content: space-between; }
+        .pro-card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 1.25rem; color: var(--text-dark); display: flex; align-items: center; gap: 0.6rem; }
+        .pro-card p { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem; }
+        .inline-inputs { display: flex; flex-direction: column; gap: 0.75rem; }
+        .inline-inputs input, .pro-textarea { width: 100%; padding: 0.85rem 1.2rem; border: 1px solid var(--border); border-radius: var(--radius-md); font-size: 0.9rem; outline: none; transition: var(--transition); font-family: inherit; }
+        .inline-inputs input:focus, .pro-textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(13, 144, 136, 0.1); }
+        .pro-textarea { height: 140px; resize: none; font-family: monospace; font-size: 0.85rem; line-height: 1.5; }
+        .btn-action { background: var(--primary); color: white; border: none; padding: 0.85rem 1.5rem; border-radius: var(--radius-md); font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: var(--transition); display: inline-flex; align-items: center; justify-content: center; }
+        .btn-action:hover { background: var(--accent); transform: translateY(-1px); }
+
+        /* Product Workspace Layout Blocks */
+        .controls-row { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+        .search-wrapper { position: relative; flex: 1; max-width: 360px; }
+        .search-wrapper input { width: 100%; padding: 0.75rem 1.2rem; border: 1px solid var(--border); border-radius: var(--radius-md); font-size: 0.9rem; outline: none; box-shadow: var(--shadow-sm); background: var(--surface); transition: var(--transition); }
+        .search-wrapper input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(13, 144, 136, 0.15); background: var(--surface); }
+
+        nav.tabs { display: flex; gap: 0.4rem; overflow-x: auto; padding-bottom: 0.25rem; }
+        .tab-btn { background: transparent; border: 1px solid transparent; padding: 0.65rem 1.2rem; border-radius: var(--radius-md); cursor: pointer; font-weight: 600; font-size: 0.9rem; white-space: nowrap; color: var(--text-muted); transition: var(--transition); }
+        .tab-btn:hover { color: var(--text-dark); background: rgba(0,0,0,0.03); }
+        .tab-btn.active { background: var(--surface); color: var(--accent); border-color: var(--border); box-shadow: var(--shadow-sm); }
+
+        .form-card { background: var(--surface); border-radius: var(--radius-lg); border: 1px solid var(--border); box-shadow: var(--shadow-md); overflow: hidden; margin-bottom: 5rem; }
+        .page-panel { display: none; }
+        .page-panel.active { display: block; }
+
+        /* Premium Workspace Tables */
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.95rem; }
+        th { background: #f8fafc; padding: 1.25rem 1.5rem; font-weight: 700; color: var(--text-dark); border-bottom: 2px solid var(--border); letter-spacing: -0.01em; }
+        td { padding: 1.1rem 1.5rem; border-bottom: 1px solid var(--border); vertical-align: middle; color: var(--text); transition: var(--transition); }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background-color: #f8fafc; }
+
+        .col-no { width: 70px; text-align: center; color: var(--text-muted); font-size: 0.85rem; font-weight: 600; }
+        .col-name { font-weight: 600; color: var(--text-dark); width: 45%; }
+        .col-unit { width: 20%; color: var(--text); font-weight: 500; }
+        .col-qty { width: 200px; text-align: right; }
+        .col-ops { width: 90px; text-align: center; }
+
+        /* Editable indicators */
+        td[contenteditable="true"] { position: relative; cursor: text; border-radius: 4px; padding-left: 0.5rem; }
+        td[contenteditable="true"]:hover { background: #f0fdfa; box-shadow: inset 0 0 0 1px rgba(13, 144, 136, 0.3); }
+        td[contenteditable="true"]:focus { outline: none; background: #f0fdfa; box-shadow: inset 0 0 0 1px var(--accent); }
+
+        /* Premium Micro Counter Controls */
+        .qty-counter { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; background: #f8fafc; transition: var(--transition); box-shadow: var(--shadow-sm); }
+        .qty-counter:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(13, 144, 136, 0.1); }
+        .qty-counter button { background: transparent; border: none; width: 34px; height: 34px; cursor: pointer; font-size: 1.1rem; font-weight: 500; color: var(--text); transition: var(--transition); display: flex; align-items: center; justify-content: center; }
+        .qty-counter button:hover { background: var(--border); color: var(--text-dark); }
+        .qty-counter input { width: 55px; height: 34px; border: none; border-left: 1px solid var(--border); border-right: 1px solid var(--border); text-align: center; font-weight: 700; color: var(--text-dark); outline: none; background: var(--surface); font-family: inherit; -moz-appearance: textfield; }
+        .qty-counter input::-webkit-outer-spin-button, .qty-counter input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+        .btn-icon-danger { background: transparent; border: none; color: #94a3b8; cursor: pointer; width: 32px; height: 32px; border-radius: var(--radius-sm); display: inline-flex; align-items: center; justify-content: center; transition: var(--transition); }
+        .btn-icon-danger:hover { background: #fee2e2; color: var(--danger); }
+
+        /* Slide-Over Cart Canvas Panel */
+        .cart-preview-sidebar {
+            position: fixed; top: 0; right: -460px; width: 440px; height: 100%; background: var(--surface);
+            box-shadow: var(--shadow-lg); z-index: 1000; transition: right 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex; flex-direction: column;
+        }
+        .cart-preview-sidebar.open { right: 0; }
+        .cart-header { padding: 2rem; background: var(--primary); color: white; display: flex; justify-content: space-between; align-items: center; }
+        .cart-header h2 { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.02em; }
+        .cart-close-btn { background: transparent; border: none; color: #94a3b8; font-size: 1.75rem; cursor: pointer; transition: var(--transition); line-height: 1; }
+        .cart-close-btn:hover { color: white; }
+        .cart-items-wrapper { flex: 1; overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; }
+        .cart-item-row { display: flex; justify-content: space-between; align-items: center; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: #f8fafc; transition: var(--transition); }
+        .cart-item-info { flex: 1; padding-right: 1rem; }
+        .cart-item-title { font-weight: 600; color: var(--text-dark); font-size: 0.95rem; }
+        .cart-item-meta { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.15rem; font-weight: 500; }
+
+        /* Floating Modern Control Dashboard bar */
+        .sticky-footer {
+            position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%); width: calc(100% - 3rem); max-width: 1280px; 
+            background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(12px); color: white; padding: 1.25rem 2.5rem;
+            border-radius: var(--radius-lg); display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 20px 50px -12px rgba(15, 23, 42, 0.3); flex-wrap: wrap; gap: 1.5rem; z-index: 100; border: 1px solid rgba(255,255,255,0.08);
+        }
+        .summary-info { display: flex; gap: 2rem; align-items: center; }
+        .summary-item { display: flex; flex-direction: column; }
+        .summary-item .label { font-size: 0.7rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+        .summary-item .val { font-size: 1.4rem; font-weight: 700; color: var(--accent); }
+        .btn-preview-cart { background: rgba(255, 255, 255, 0.08); color: white; border: 1px solid rgba(255,255,255,0.15); padding: 0.75rem 1.5rem; border-radius: var(--radius-md); font-weight: 600; cursor: pointer; font-size: 0.9rem; transition: var(--transition); }
+        .btn-preview-cart:hover { background: rgba(255, 255, 255, 0.15); }
+
+        .export-settings { display: flex; align-items: center; gap: 1rem; }
+        .select-dropdown { background: #1e293b; color: white; border: 1px solid rgba(255,255,255,0.15); padding: 0.75rem 1.25rem; border-radius: var(--radius-md); font-family: inherit; font-size: 0.9rem; outline: none; cursor: pointer; font-weight: 500; }
+        
+        .submit-btn { background: var(--accent); color: white; border: none; padding: 0.75rem 2.25rem; border-radius: var(--radius-md); font-weight: 700; font-size: 0.95rem; cursor: pointer; transition: var(--transition); box-shadow: var(--shadow-sm); }
+        .submit-btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+        .submit-btn:disabled { background: #475569; cursor: not-allowed; opacity: 0.6; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Standard Print Table Overrides */
+        @media print {
+            body { background: white; color: black; padding: 0; }
+            header, .view-navigation-bar, .controls-row, .sticky-footer, .cart-preview-sidebar, th:nth-child(1), td:nth-child(1), th:last-child, td:last-child { display: none !important; }
+            .form-card { border: none; box-shadow: none; }
+            .page-panel { display: block !important; }
+            table { width: 100%; border-collapse: collapse; margin-bottom: 2rem; }
+            th { display: table-cell !important; background: #e2e8f0 !important; color: black !important; border: 1px solid #cbd5e1 !important; padding: 8px !important; }
+            td { display: table-cell !important; border: 1px solid #cbd5e1 !important; padding: 8px !important; }
+            .qty-counter { border: none; display: block; text-align: right; }
+            .qty-counter input { border: none; width: auto; font-size: 1rem; font-weight: bold; background: transparent; }
+            tbody tr { display: none; }
+            tbody tr.has-qty { display: table-row !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <form id="masterOrderForm" onsubmit="handleOrderSubmission(event)">
+        
+        <header>
+            <div class="header-title">
+                <h1>ZOOMAK Order Management</h1>
+                <p>Sync structured order datasets to cloud catalogs and export clean table maps</p>
+            </div>
+            <div class="date-picker">
+                <label for="orderDate">DATE</label>
+                <input type="date" id="orderDate" required>
+            </div>
+        </header>
+
+        <div class="view-navigation-bar">
+            <button type="button" class="view-tab-btn active" id="viewTabWorkspace" onclick="switchAppView('workspace')">📁 Procurement Catalog</button>
+            <button type="button" class="view-tab-btn" id="viewTabTools" onclick="switchAppView('tools')">⚙️ Inventory & Batch Tools</button>
+        </div>
+
+        <div id="viewPanelWorkspace" class="app-view-panel active">
+            <div class="controls-row">
+                <nav class="tabs">
+                    <button type="button" class="tab-btn active" data-tab="vegetables" onclick="switchCategoryTab('vegetables')">Vegetables</button>
+                    <button type="button" class="tab-btn" data-tab="meat" onclick="switchCategoryTab('meat')">Meat</button>
+                    <button type="button" class="tab-btn" data-tab="seafood" onclick="switchCategoryTab('seafood')">Seafood</button>
+                    <button type="button" class="tab-btn" data-tab="industrial" onclick="switchCategoryTab('industrial')">Industrial Products</button>
+                    <button type="button" class="tab-btn" data-tab="kitchen" onclick="switchCategoryTab('kitchen')">Central Kitchen</button>
+                </nav>
+                <div class="search-wrapper">
+                    <input type="text" id="searchInput" placeholder="Search catalog items..." oninput="filterItems()">
+                </div>
+            </div>
+
+            <div class="form-card">
+                <div id="vegetables" class="page-panel active">
+                    <table>
+                        <thead><tr><th class="col-no">NO</th><th class="col-name">Product Name</th><th class="col-unit">Units</th><th class="col-qty">Order Volume</th><th class="col-ops">Action</th></tr></thead>
+                        <tbody id="veg-table-body"></tbody>
+                    </table>
+                </div>
+
+                <div id="meat" class="page-panel">
+                    <table>
+                        <thead><tr><th class="col-no">NO</th><th class="col-name">Product Name</th><th class="col-unit">Units</th><th class="col-qty">Order Volume</th><th class="col-ops">Action</th></tr></thead>
+                        <tbody id="meat-table-body"></tbody>
+                    </table>
+                </div>
+
+                <div id="seafood" class="page-panel">
+                    <table>
+                        <thead><tr><th class="col-no">NO</th><th class="col-name">Product Name</th><th class="col-unit">Units</th><th class="col-qty">Order Volume</th><th class="col-ops">Action</th></tr></thead>
+                        <tbody id="seafood-table-body"></tbody>
+                    </table>
+                </div>
+
+                <div id="industrial" class="page-panel">
+                    <table>
+                        <thead><tr><th class="col-no">NO</th><th class="col-name">Product Name</th><th class="col-unit">Specification</th><th class="col-qty">Order Volume</th><th class="col-ops">Action</th></tr></thead>
+                        <tbody id="industrial-table-body"></tbody>
+                    </table>
+                </div>
+
+                <div id="kitchen" class="page-panel">
+                    <table>
+                        <thead><tr><th class="col-no">NO</th><th class="col-name">Product Name</th><th class="col-unit">Units</th><th class="col-qty">Order Volume</th><th class="col-ops">Action</th></tr></thead>
+                        <tbody id="kitchen-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="viewPanelTools" class="app-view-panel">
+            <div class="pro-management-grid">
+                <div class="pro-card">
+                    <div>
+                        <h3><span>⊕</span> Add Custom Single Item</h3>
+                        <p>Inject a standalone item line dynamically directly into the category currently open below.</p>
+                    </div>
+                    <div class="inline-inputs">
+                        <input type="text" id="customItemName" placeholder="Product Name (e.g. Fresh Mangoes)">
+                        <input type="text" id="customItemUnit" placeholder="Unit Spec (e.g. Box)">
+                        <button type="button" class="btn-action" onclick="addSingleCustomItem()">Insert to Catalog</button>
+                    </div>
+                </div>
+                <div class="pro-card">
+                    <div>
+                        <h3><span>▤</span> Category Bulk Excel List Parser</h3>
+                        <p>Copy multiple cell data rows right from Excel and drop them into the workspace instantly.</p>
+                    </div>
+                    <div>
+                        <textarea id="bulkDataInput" class="pro-textarea" placeholder="Example format:&#10;Product Item A,kg&#10;Product Item B,EA"></textarea>
+                        <button type="button" class="btn-action" style="width: 100%;" onclick="processBulkInsert()">Parse & Append Batch</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sticky-footer">
+            <div class="summary-info">
+                <div class="summary-item">
+                    <span class="label">Total Lines Selected</span>
+                    <span class="val" id="totalItemsCount">0</span>
+                </div>
+                <button type="button" class="btn-preview-cart" onclick="toggleCartPreview(true)">Preview Active Cart</button>
+            </div>
+            <div class="export-settings">
+                <select id="exportFormat" class="select-dropdown">
+                    <option value="excel">Export Formatted Excel (.xls)</option>
+                    <option value="pdf">Print / Save PDF Table</option>
+                </select>
+                <button type="submit" id="submitBtn" class="submit-btn">Process Order</button>
+            </div>
+        </div>
+
+        <div id="cartSidebar" class="cart-preview-sidebar">
+            <div class="cart-header">
+                <h2>Active Order Cart Audit</h2>
+                <button type="button" class="cart-close-btn" onclick="toggleCartPreview(false)">×</button>
+            </div>
+            <div id="cartItemsWrapper" class="cart-items-wrapper">
+                </div>
+        </div>
+
+    </form>
+</div>
+
+<script>
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxWEKjoyYDbHZ5ufEvW7193e-rYvFxFC-p6xJqRH1JFHFAwmuuLuIdvjbNaLMexViw4/exec";
+
+    let registry = {
+        vegetables: ["Carrots,kg","Cucumbers,kg","Onion,kg","Green bell pepper,kg","Red bell pepper,kg","Yellow bell pepper,kg","Cabbage,EA","Lettuce,EA","Red lettuce,EA","Green onions,kg","Ginger,kg","Peeled Garlic,kg","Chinese cabbage,EA","Fresh Spinach,kg","Green pepper,kg","Red pepper,kg","Enoki mushroom,EA","Parsley,kg","Lemon,EA","Tomato,kg","Button mushrooms,pack","Potatoes,kg","Potato wedges,kg","Sweet potato,kg","Asparagus,kg","Romaine lettuce,EA","Red Onion,kg","pomegranate,kg","Salary,kg","Thai Red Chillies,kg","Chili Green Thai,kg","Radish,kg","Avocado,kg","Lettuce Mesclun Mix Salad,kg","Eggs,TRAY"],
+        meat: ["Whole chicken,EA","Chicken Wings,kg","Chicken breast,kg","Chicken thighs,kg","Chicken skin,kg","Sirloin,kg","beef short ribs,kg","Beef brisket,kg","Beef Mince,kg"],
+        seafood: ["Frozen Shrimps 16/20,kg","AMACORE SMOKED PEPPERED MACKEREL FILLET,kg","Dried shrimp,kg","Cod(alaska pollock fillet),kg","Clams,kg","Octopus,kg","Frozen Mussels,kg","Squid,kg","Female Blue Crab,kg","Mussel meat,kg","Fresh Tiger Shrimps,kg","Frozen Seafood Mix,kg"],
+        kitchen: ["Toasted Bread,EA","Assorted skewers,EA","Bulgogi,EA","Marinated LA ribs,EA","Tofu,EA","Cabbage Kimchi,EA","Raw noodles,EA","Meat dumplings (5PCS),EA","Tteokbokki,EA","Hot Dog Bun(80g),EA","Hamburger buns,EA"],
+        industrial: ["Tempura powder,1kg (EA)","Pencake Powder,1kg (EA)","Fine salt,1kg (EA)","Rock salt,1kg (EA)","Flower salt,1kg (EA)","Pepper powder,1kg (EA)","Black peppercorns,1kg (EA)","Sugar,1kg (EA)","Potato starch,1kg (EA)","Sweet Potato Starch,1kg (EA)","Cornstarch,1kg (EA)","All-purpose flour,1kg (EA)","Flour for pizza,1kg (EA)","Milk,1000ml (EA)","Cream,1000ml (EA)","Sliced Cheddar Cheese,50 pcs (EA)","Mozzarella cheese,1kg (EA)","Unsalted butter,1kg (EA)","American Harvest Dried Thyme Leaves,85G (EA)","American Harvest Dried Oregano Jar,150 gm (EA)","American Harvest Rosemary Jar,100 gm (EA)","American Harvest Basil Jar,90 gm (EA)","Bayara Bay Leaves,15g (EA)","Whole Cloves(dry),100g (EA)","Star Aniseeds(dry),100g (EA)","Spice Classics Parsley Flakes,10 oz (EA)","Selme Extra Virgin Olive Oil,5 Liter (EA)","Garlic powder,200 gm (EA)","Onion powder,200 gm (EA)","Ginger Powder,200 gm (EA)","American Gourmet Tomato Ketchup,5 Kg (EA)","American Gourmet Mayonnaise,3.78L (EA)","Knorr Garlic Mayonnaise,420ml (EA)","Ina Paarman's Kitchen Lemon and Black Pepper Seasoning,210g (EA)","American Heritage Grated Parmesan,226.79g (EA)","SUPER CHEF CORNICHONS IN GLASS JAR,1.96KG (EA)","SUPER CHEF TUNA CHUNKS IN VEGETABLE OIL,1850GM (EA)","Crab meat stick,1kg (EA)","Nori,50PCS (EA)","Chicken Bait Powder,kg (EA)","Breadcrumbs,1kg (EA)","American Gourmet Original BBQ Sauce,3.78L (EA)","Dried pepper & peanut,308g (EA)","Square fish cakes,1kg (EA)","Fried Onion Red,400g (EA)","Beef Bacon,1kg (EA)","Almarai Halloumi Cheese Full Fat,200 g (EA)","American Gourmet Caesar Dressing,3.78L (EA)","Lorena Vinegar Thick Glaze Bottle,150 ml (EA)","SUPER CHEF PINE NUT 1KG,1kg (EA)","French's® Classic Yellow Mustard,2.98kg (EA)","American Gourmet Pure Honey,3kg (EA)","Pelati ~ Skinless Whole Tomatoes in Tomato Juice,2.5kg (EA)","Al Ain Tomato Paste tetra Pack,8x135g (EA)","Prime Beef Pepperoni Slices,500g (EA)","Macaroni,1kg (EA)","Spaghetti,1kg (EA)","Chilli Crushed,200g (EA)","American Garden Classic Steak Sauce,284g (EA)","Old El Paso Crunchy Nachips Original Tortilla Chips,185 g (EA)","SUPERCHEF SUPER CHEF CHEDDAR CHEESE SAUCE,3kg (EA)","Rice,5kg (EA)","LuLu Frozen Sweet Corn,2.5 kg (EA)","Green Giant Nibblers Corn On The Cob 12pcs,1.2kg (EA)","Somen,1kg (EA)","Chef's Choice Raw Beef Ssg,300g (EA)","Stollenwerk Sauerkraut Traditional German Fermented Cabbage,680 g (EA)","Zwan Hot Dog Chicken in Glass Jar,520 g (EA)","Zwan Luncheon Meat,850 g (EA)","Buldak Bokkeumyeon,PACK (EA)","Bone broth powder,1kg (EA)","Ajinomoto Hondashi Stock,1kg (EA)","Beef dasida,1kg (EA)","Miwon,1kg (EA)","Freshly Pick Pineapple chunks in light syrup,565g (EA)","Nestle Maggi Beef Flavoured Stock 20g Pack of 24,PACK (EA)","Mustard powder(korean),1kg (EA)","Coarse red pepper powder,1kg (EA)","Thin pepper powder,1kg (EA)","Wasabi,1kg (EA)","Vinegar,14L (EA)","soy sauce -Jin(korean),14L (EA)","Kikkoman Naturally Brewed Soy Sauce,14L (EA)","Gochujang,14Kg (EA)","Dried Sliced Squid,1kg (EA)","Peanut butter,510g (EA)","Dark sugar,1kg (EA)","Brown sugar,1kg (EA)","Hwang Tae-chae (dried pollock),1kg (EA)","corn syrup,14kg (EA)","Heinz Beanz Baked Beans,2.62 Kg (EA)","Bulgogi Sauce,1kg (EA)","Americana Original Recipe Falafel,500g (EA)","Mantova Extra Virgin Olive Oil Spray with Truffle,250ml (EA)","Coleslaw Dressing Dressing,3kg (EA)","Plum Syrup,1kg (EA)","American Gourmet Ranch Dressing,3.78L (EA)","Vinegar Malt/Heinz 1,568Ml (EA)","Acorsa Sliced Black Olives Tin,3.35kg (EA)","Pea can,440g (EA)","Dried Mint,1kg (EA)","Red Hot Buffalo Wing Sauce /Franks,1 Gallon (EA)","Paprika powder/Bayara,200g (EA)","Classic French Dressing/ American Gourmet,3.78 Liters (EA)","Instant Yeast/Saf,500g (EA)","raft Philadelphia Original Cream Cheese Spread Family Pack,500g (EA)","Pork cutlet sauce,- (EA)","Samho Fish Cake Square 550 g,- (EA)","Sesame seeds,1kg (EA)","Black sesame,1kg (EA)","Glutinous Sticky Rice,5kg (EA)","Mirim,- (EA)","Cayenne pepper,1kg (EA)","Sesame oil,1kg (EA)"]
+    };
+
+    let currentCategoryTab = 'vegetables';
+    let orderQuantities = {};
+    let activeVisualRowCounter = 1;
+
+    document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById('orderDate').valueAsDate = new Date();
+        loadStateDataAndRender();
+    });
+
+    function switchAppView(viewKey) {
+        document.getElementById('viewTabWorkspace').classList.remove('active');
+        document.getElementById('viewTabTools').classList.remove('active');
+        document.getElementById('viewPanelWorkspace').classList.remove('active');
+        document.getElementById('viewPanelTools').classList.remove('active');
+
+        if (viewKey === 'workspace') {
+            document.getElementById('viewTabWorkspace').classList.add('active');
+            document.getElementById('viewPanelWorkspace').classList.add('active');
+        } else {
+            document.getElementById('viewTabTools').classList.add('active');
+            document.getElementById('viewPanelTools').classList.add('active');
+        }
+    }
+
+    function loadStateDataAndRender() {
+        if (localStorage.getItem("zoomak_registry")) {
+            registry = JSON.parse(localStorage.getItem("zoomak_registry"));
+        }
+        if (localStorage.getItem("zoomak_quantities")) {
+            orderQuantities = JSON.parse(localStorage.getItem("zoomak_quantities"));
+        }
+        renderActiveCatalogViews();
+    }
+
+    function saveState() {
+        localStorage.setItem("zoomak_registry", JSON.stringify(registry));
+        localStorage.setItem("zoomak_quantities", JSON.stringify(orderQuantities));
+    }
+
+    function renderActiveCatalogViews() {
+        renderCategoryRows(registry.vegetables, 'veg-table-body', 'Vegetables');
+        renderCategoryRows(registry.meat, 'meat-table-body', 'Meat');
+        renderCategoryRows(registry.seafood, 'seafood-table-body', 'Seafood');
+        renderCategoryRows(registry.industrial, 'industrial-table-body', 'Industrial');
+        renderCategoryRows(registry.kitchen, 'kitchen-table-body', 'Central Kitchen');
+        calculateTotals();
+    }
+
+    function renderCategoryRows(dataArr, targetElementId, categoryLabel) {
+        const container = document.getElementById(targetElementId);
+        container.innerHTML = "";
+        activeVisualRowCounter = 1;
+        
+        dataArr.forEach((item, index) => {
+            const parts = item.split(',');
+            const name = parts[0] ? parts[0].trim() : "";
+            const unit = parts[1] ? parts[1].trim() : "";
+            
+            // STRICT VALIDATION FIX: Completely drop rendering rows that have no item descriptors
+            if (!name) return;
+
+            const inputKey = `${categoryLabel}_item_${index}`;
+            const currentVolume = orderQuantities[inputKey] || 0;
+            
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td class="col-no">${activeVisualRowCounter++}</td>
+                <td class="col-name" id="label_${inputKey}" contenteditable="true" onblur="editItemInline('${categoryLabel}', ${index}, this)">${name}</td>
+                <td class="col-unit" contenteditable="true" onblur="editUnitInline('${categoryLabel}', ${index}, this)">${unit}</td>
+                <td class="col-qty">
+                    <div class="qty-counter">
+                        <button type="button" onclick="adjustQty('${inputKey}', -1)">-</button>
+                        <input type="number" id="input_${inputKey}" data-cat="${categoryLabel}" data-name="${name}" data-unit="${unit}" value="${currentVolume}" min="0" onchange="manualInputUpdate('${inputKey}')">
+                        <button type="button" onclick="adjustQty('${inputKey}', 1)">+</button>
+                    </div>
+                </td>
+                <td class="col-ops">
+                    <button type="button" class="btn-icon-danger" onclick="removeItemLine('${categoryLabel}', ${index})">🗑</button>
+                </td>
+            `;
+            container.appendChild(row);
+        });
+    }
+
+    function addSingleCustomItem() {
+        const nameInput = document.getElementById('customItemName');
+        const unitInput = document.getElementById('customItemUnit');
+        
+        if (!nameInput.value.trim() || !unitInput.value.trim()) {
+            alert("Please complete both Name and Unit fields.");
+            return;
+        }
+        
+        registry[currentCategoryTab].push(`${nameInput.value.trim()},${unitInput.value.trim()}`);
+        nameInput.value = "";
+        unitInput.value = "";
+        
+        saveState();
+        renderActiveCatalogViews();
+        switchAppView('workspace');
+    }
+
+    function processBulkInsert() {
+        const bulkData = document.getElementById('bulkDataInput').value.trim();
+        if (!bulkData) {
+            alert("Please paste data lines first.");
+            return;
+        }
+
+        const lines = bulkData.split('\n');
+
+        lines.forEach(line => {
+            if (line.includes(',')) {
+                const parts = line.split(',');
+                if(parts[0] && parts[0].trim()) {
+                    registry[currentCategoryTab].push(line.trim());
+                }
+            } else if (line.trim().length > 0) {
+                registry[currentCategoryTab].push(`${line.trim()},EA`);
+            }
+        });
+
+        document.getElementById('bulkDataInput').value = "";
+        saveState();
+        renderActiveCatalogViews();
+        switchAppView('workspace');
+    }
+
+    function editItemInline(categoryKey, index, element) {
+        let normalizedTabKey = categoryKey === 'Central Kitchen' ? 'kitchen' : categoryKey.toLowerCase();
+        let existingUnit = registry[normalizedTabKey][index].split(',')[1] || "EA";
+        registry[normalizedTabKey][index] = `${element.textContent.trim()},${existingUnit}`;
+        saveState();
+    }
+
+    function editUnitInline(categoryKey, index, element) {
+        let normalizedTabKey = categoryKey === 'Central Kitchen' ? 'kitchen' : categoryKey.toLowerCase();
+        let existingName = registry[normalizedTabKey][index].split(',')[0] || "";
+        registry[normalizedTabKey][index] = `${existingName},${element.textContent.trim()}`;
+        saveState();
+    }
+
+    function removeItemLine(categoryLabel, index) {
+        let normalizedTabKey = categoryLabel === 'Central Kitchen' ? 'kitchen' : categoryLabel.toLowerCase();
+        if(confirm("Delete this item description line from your active view catalog?")) {
+            registry[normalizedTabKey].splice(index, 1);
+            const key = `${categoryLabel}_item_${index}`;
+            delete orderQuantities[key];
+            saveState();
+            renderActiveCatalogViews();
+        }
+    }
+
+    function adjustQty(key, delta) {
+        let input = document.getElementById(`input_${key}`);
+        if (!input) return;
+        let currentVal = parseInt(input.value) || 0;
+        currentVal += delta;
+        if(currentVal < 0) currentVal = 0;
+        
+        input.value = currentVal;
+        orderQuantities[key] = currentVal;
+        
+        saveState();
+        calculateTotals();
+        if(document.getElementById('cartSidebar').classList.contains('open')) updateCartLiveCanvas();
+    }
+
+    function manualInputUpdate(key) {
+        let input = document.getElementById(`input_${key}`);
+        if (!input) return;
+        let currentVal = parseInt(input.value) || 0;
+        if(currentVal < 0) currentVal = 0;
+        
+        orderQuantities[key] = currentVal;
+        saveState();
+        calculateTotals();
+        if(document.getElementById('cartSidebar').classList.contains('open')) updateCartLiveCanvas();
+    }
+
+    function switchCategoryTab(tabKey) {
+        currentCategoryTab = tabKey;
+        document.querySelectorAll('.page-panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        
+        document.getElementById(tabKey).classList.add('active');
+        document.querySelector(`[data-tab="${tabKey}"]`).classList.add('active');
+        
+        document.getElementById('searchInput').value = '';
+        filterItems();
+    }
+
+    function filterItems() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const activePanel = document.querySelector('.page-panel.active');
+        const rows = activePanel.querySelectorAll('tbody tr');
+        rows.forEach(row => {
+            const productName = row.querySelector('.col-name').textContent.toLowerCase();
+            row.style.display = productName.includes(query) ? '' : 'none';
+        });
+    }
+
+    function calculateTotals() {
+        let lineCounter = 0;
+        document.querySelectorAll('#viewPanelWorkspace .qty-counter input').forEach(input => {
+            let val = parseInt(input.value) || 0;
+            let name = input.getAttribute('data-name');
+            let tr = input.closest('tr');
+            
+            // Validation check: Only count active inputs that have valid text names
+            if(val > 0 && name && name.trim()) {
+                lineCounter++;
+                if(tr) tr.classList.add('has-qty');
+            } else {
+                if(tr) tr.classList.remove('has-qty');
+            }
+        });
+        document.getElementById('totalItemsCount').textContent = lineCounter;
+    }
+
+    function toggleCartPreview(openFlag) {
+        const sidebar = document.getElementById('cartSidebar');
+        if(openFlag) {
+            updateCartLiveCanvas();
+            sidebar.classList.add('open');
+        } else {
+            sidebar.classList.remove('open');
+        }
+    }
+
+    function updateCartLiveCanvas() {
+        const elementWrapper = document.getElementById('cartItemsWrapper');
+        elementWrapper.innerHTML = "";
+        let totalActiveInjections = 0;
+
+        document.querySelectorAll('#viewPanelWorkspace .qty-counter input').forEach(input => {
+            let val = parseInt(input.value) || 0;
+            let name = input.getAttribute('data-name');
+            
+            if(val > 0 && name && name.trim()) {
+                totalActiveInjections++;
+                const key = input.id.replace('input_', '');
+                const unit = input.getAttribute('data-unit');
+                const cat = input.getAttribute('data-cat');
+
+                const row = document.createElement('div');
+                row.className = "cart-item-row";
+                row.innerHTML = `
+                    <div class="cart-item-info">
+                        <div class="cart-item-title">${name}</div>
+                        <div class="cart-item-meta">${cat} • Spec: ${unit}</div>
+                    </div>
+                    <div class="qty-counter">
+                        <button type="button" onclick="adjustQty('${key}', -1)">-</button>
+                        <input type="number" value="${val}" readonly>
+                        <button type="button" onclick="adjustQty('${key}', 1)">+</button>
+                    </div>
+                `;
+                elementWrapper.appendChild(row);
+            }
+        });
+
+        if(totalActiveInjections === 0) {
+            elementWrapper.innerHTML = `<div style="text-align:center; color:var(--text-muted); margin-top:4rem; font-size:0.9rem;">Your active order cart is empty. Add quantities to items in the workspace.</div>`;
+        }
+    }
+
+    async function handleOrderSubmission(event) {
+        event.preventDefault();
+        const orderDate = document.getElementById('orderDate').value;
+        const format = document.getElementById('exportFormat').value;
+        const submitBtn = document.getElementById('submitBtn');
+        
+        let selectedItems = [];
+        document.querySelectorAll('#viewPanelWorkspace .qty-counter input').forEach(input => {
+            let qty = parseInt(input.value) || 0;
+            let name = input.getAttribute('data-name');
+            
+            // STRICT VALIDATION FIX: Never submit items missing a title name string
+            if(qty > 0 && name && name.trim()) {
+                selectedItems.push({
+                    category: input.getAttribute('data-cat'),
+                    name: name.trim(),
+                    unit: input.getAttribute('data-unit'),
+                    quantity: qty
+                });
+            }
+        });
+
+        if(selectedItems.length === 0) {
+            alert("No items selected. Please add volume variants first.");
+            return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Syncing Cloud Sync Database...";
+
+        if(GOOGLE_SCRIPT_URL !== "YOUR_APPS_SCRIPT_WEB_APP_URL_HERE") {
+            try {
+                await fetch(GOOGLE_SCRIPT_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ date: orderDate, items: selectedItems })
+                });
+            } catch (err) {
+                console.error("Cloud connection processing error log: ", err);
+            }
+        }
+
+        if(format === 'excel') {
+            exportToCleanExcelTable(orderDate, selectedItems);
+        } else if(format === 'pdf') {
+            window.print();
+        }
+
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Process Order";
+    }
+
+    function exportToCleanExcelTable(date, items) {
+        let xmlTemplate = `
+            <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+            <head>
+                <meta charset="utf-8">
+                <style>
+                    table { border-collapse: collapse; font-family: 'Segoe UI', sans-serif; }
+                    th { background-color: #0f172a; color: #ffffff; font-weight: bold; border: 1px solid #cbd5e1; text-align: left; padding: 12px 10px; }
+                    td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; color: #334155; }
+                    .title { font-size: 16pt; font-weight: bold; color: #0d9488; }
+                    .meta { font-size: 10pt; color: #94a3b8; }
+                </style>
+            </head>
+            <body>
+                <table>
+                    <tr><td colspan="4" class="title">ZOOMAK PROCUREMENT MANAGEMENT MASTER REPORT</td></tr>
+                    <tr><td colspan="4" class="meta">Generated Order Sheet Date: ${date}</td></tr>
+                    <tr><td colspan="4"></td></tr>
+                    <tr>
+                        <th>Category</th>
+                        <th>Product Description</th>
+                        <th>Unit Specification</th>
+                        <th style="text-align: right;">Order Quantity</th>
+                    </tr>`;
+
+        items.forEach(i => {
+            xmlTemplate += `
+                <tr>
+                    <td>${i.category}</td>
+                    <td>${i.name}</td>
+                    <td>${i.unit}</td>
+                    <td style="text-align: right;">${i.quantity}</td>
+                </tr>`;
+        });
+
+        xmlTemplate += `</table></body></html>`;
+
+        const blob = new Blob([xmlTemplate], { type: 'application/vnd.ms-excel' });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `Zoomak_Premium_Report_${date}.xls`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+</script>
+
+</body>
+</html>
